@@ -19,5 +19,6 @@ Add a row linking to `./your-project/README.md` in the same Pull Request as your
 
 | Project / 项目 | Creator / 创作者 | What it does / 解决的问题 |
 | :--- | :--- | :--- |
+| [Ant Games / 蚂蚁游戏](./ant-games/README.md) | @newblockorg | Free, no-sign-up original browser games site with 4 playable titles built with AI assistance (Claude models). / 无需注册、免安装、无氪金的原创网页游戏站点，含 4 款借助 AI（Claude 模型）打造的独立小游戏。 |
 
 <!-- Example: | [Classroom Helper](./classroom-helper/README.md) | @your-handle | A small tool for lesson planning. | -->
