@@ -75,20 +75,20 @@ AI 出现之后，第一次给了普通人一个全新的可能：你不需要�
     </el-col>
     <el-col :span="6" :xs="12">
       <div style="text-align: center; padding: 10px;">
-        <div style="color: #E6A23C; font-size: 24px; font-weight: bold;">81%</div>
-        <div style="color: #909399; font-size: 12px; margin-top: 4px;">首日安装率</div>
+        <div style="color: #E6A23C; font-size: 24px; font-weight: bold;">81.4%</div>
+        <div style="color: #909399; font-size: 12px; margin-top: 4px;">获许可当天安装扩展的开发者占比</div>
       </div>
     </el-col>
     <el-col :span="6" :xs="12">
       <div style="text-align: center; padding: 10px;">
         <div style="color: #F56C6C; font-size: 24px; font-weight: bold;">96%</div>
-        <div style="color: #909399; font-size: 12px; margin-top: 4px;">建议采纳率</div>
+        <div style="color: #909399; font-size: 12px; margin-top: 4px;">安装当天采纳过建议的开发者占比</div>
       </div>
     </el-col>
   </el-row>
 
   <div style="line-height: 1.8; color: #606266;">
-    让人真正兴奋的是效率的飞跃：开发者完成任务的速度提升了 <b>55%</b>。原本需要 9.6 天才能提交的代码，现在只要 <b>2.4 天</b>就能搞定。 这种肉眼可见的效率提升，说明 AI 不再只是一个“可选工具”，而是正在成为开发流程中不可或缺的编程助手。采用率的数据也印证了这一点：在获得访问权限的当天，就有 <b>81%</b> 的开发者第一时间完成安装并开始使用；其中 <b>96%</b> 的人更是在当天就开始采纳 AI 提供的代码建议。换句话说，开发者几乎是立刻把 AI 融入了日常编码工作。
+    让人真正兴奋的是效率的飞跃：开发者完成任务的速度提升了 <b>55%</b>。原本需要 9.6 天才能提交的代码，现在只要 <b>2.4 天</b>就能搞定。 这种肉眼可见的效率提升，说明 AI 不再只是一个“可选工具”，而是正在成为开发流程中不可或缺的编程助手。<a href="https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-in-the-enterprise-with-accenture/">GitHub 与埃森哲 2024 年的研究</a>还记录了开发者何时开始使用 Copilot：<b>81.4%</b> 的开发者在获得许可当天安装了 IDE 扩展。在所有安装了扩展的开发者中，<b>96%</b> 在安装当天就采纳了至少一条建议。
   </div>
 </el-card>
 
