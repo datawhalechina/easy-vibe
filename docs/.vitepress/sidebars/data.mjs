@@ -255,6 +255,10 @@ export const stage2SidebarEn = [
       {
         text: 'Stripe Payment Integration',
         link: '/en/stage-2/backend/stripe-payment/'
+      },
+      {
+        text: 'Deploy with Your Agent: Floo via MCP',
+        link: '/en/stage-2/backend/floo-deployment/'
       }
     ]
   },

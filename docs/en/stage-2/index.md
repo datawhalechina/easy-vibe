@@ -80,6 +80,11 @@ Learn API design, database management, and application deployment strategies:
     title="Backend 6: Integrate Stripe and Other Billing Systems"
     description="Practical: Integrate Stripe payment functionality into your application for monetization"
   />
+  <NavCard
+    href="/en/stage-2/backend/floo-deployment/"
+    title="Backend 7: Deploy with Your Agent on Floo"
+    description="Connect your agent to Floo's remote MCP server and let it deploy, configure, and check logs for your app in production"
+  />
 </NavGrid>
 
 
