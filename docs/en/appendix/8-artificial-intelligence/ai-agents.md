@@ -161,6 +161,16 @@ Now let's integrate the three core capabilities and look at the complete workflo
 
 The **perceive-decide-act-observe** loop continues until the task is complete.
 
+### 4.1 When a Human Must Approve: Checkpoints and Interrupts
+
+Some actions (charging a card, sending an email, writing to an external system) should not be decided by the Agent alone. Pausing before a risky action and resuming after approval relies on two things: a **checkpoint** that saves progress after each step, and **interrupt / resume** so a node can stop and wait for a person. Switch between the four paths to see how many times the external write really happens before approval, after approval, and when something fails:
+
+<AgentCheckpointApprovalDemo />
+
+- **Checkpoint**: progress is saved after each step; resume continues from the latest checkpoint.
+- **Resume re-enters the interrupted node**: code before `interrupt()` runs again from the top, so don't put must-happen-once actions before the interrupt.
+- **Approval still does not guarantee one write**: if the write succeeds and the node fails before returning, the retry writes again. Moving the write into its own save node narrows the replay, and the external system still needs the same business ID (idempotency key) to deduplicate.
+
 ---
 
 ## 5. Agent Capability Levels
