@@ -107,6 +107,10 @@ EFI 系统分区
 
 <PowerToWebPicture strip="boot-hardware" :panel="2" alt="UEFI 检查硬件并找到系统盘启动项" />
 
+👇 **动手试试看**：把第一阶段从头走一遍。按下电源后，CPU 的第一条指令是从哪颗芯片读出来的？点“下一步”，看每一步是哪根信号线在起作用、谁来响应：
+
+<BootHardwareTraceDemo />
+
 #### 为什么不能直接运行操作系统？
 
 操作系统很大。

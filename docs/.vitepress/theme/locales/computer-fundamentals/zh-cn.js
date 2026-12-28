@@ -3664,5 +3664,76 @@ mov  dword ptr [x], eax ; 存到变量 x 的内存地址`
         { device: '🔬 RISC-V 开发板', arch: 'RISC-V (RISC)', why: '开源免费，IoT 和教育领域崛起' }
       ]
     }
+  },
+  bootHardwareTrace: {
+    title: '放大看：开机的第一条指令，从哪颗芯片来？',
+    subtitle: '第一阶段 · 按下电源 → 取指 → 找到引导程序',
+    stepCounter: '第 {step} / {total} 步',
+    sliderLabel: '跳到某一步',
+    diagramAlt: '主板硬件示意图（第 {step} 步）：{title}',
+    controls: {
+      prev: '上一步',
+      next: '下一步',
+      play: '播放',
+      pause: '暂停',
+      reset: '复位'
+    },
+    nodes: {
+      power: { title: '电源', idle: '待机', rising: '建立电压…', good: 'Power Good' },
+      cpu: {
+        title: 'CPU',
+        reset: '复位中',
+        running: '运行中',
+        bootEntry: '引导程序入口',
+        execLine: '执行：{name}',
+        execFirmware: '固件',
+        execBootloader: '引导程序'
+      },
+      flash: { title: '固件芯片（SPI 闪存）', sub: 'BIOS / UEFI 代码 · 断电不丢' },
+      ram: { title: '内存', off: '尚未初始化', on: '已可用' },
+      disk: { title: '系统盘', sub: 'EFI 系统分区 · 引导程序 .efi' }
+    },
+    pills: {
+      addressRead: '地址 0xFFFFFFF0 · 读',
+      dataFirst: '数据 · 第一条指令',
+      espRead: '读 EFI 系统分区',
+      handoff: '引导程序 .efi → 内存 → 跳转'
+    },
+    steps: [
+      {
+        title: '按下电源：电压开始建立',
+        note: '电源按钮先向主板发出开机信号。电源开始建立各路电压，但电压还没稳定，主板让 CPU 保持在复位状态——复位不是关机，而是把内部寄存器放回规定的初始值，暂时不让它乱跑。'
+      },
+      {
+        title: 'Power Good：主板解除复位',
+        note: '各路电压和时钟信号稳定后，电源向主板发送 Power Good。主板确认后解除复位，CPU 离开复位状态，可以开始取指令了。'
+      },
+      {
+        title: '复位向量：第一条指令从哪来？',
+        note: 'CPU 复位后不能随便挑地址，而是从固定的复位向量开始取指（以 x86 为例是 0xFFFFFFF0，在 4 GB 地址空间顶端）。响应这个地址的不是内存条，而是主板上的固件芯片（SPI 闪存）。'
+      },
+      {
+        title: '取指：地址和控制信号送出',
+        note: 'CPU 把 0xFFFFFFF0 放到地址总线上，同时在控制总线上发出“读”。请求经主板芯片组到达固件芯片，由它来回答这次读取。'
+      },
+      {
+        title: '第一条指令：固件芯片送回数据',
+        note: '固件芯片把该地址的指令字节放上数据总线。CPU 取到第一条指令并开始执行——它执行的是固件里的代码，也就是常说的 BIOS / UEFI。'
+      },
+      {
+        title: 'POST：固件初始化内存等硬件',
+        note: '固件先做上电自检（POST），再初始化内存控制器等启动必需的硬件。内存条要等这一步之后才能正常使用。'
+      },
+      {
+        title: '查找启动项：EFI 系统分区',
+        note: 'UEFI 按保存的启动顺序读系统盘，在 EFI 系统分区里找到引导程序（以 .efi 结尾的文件）。'
+      },
+      {
+        title: '交出控制权：引导程序接手',
+        note: 'UEFI 把引导程序读入内存并跳过去执行。接下来执行的是引导程序，而不是操作系统内核——第一阶段的接力到这里结束，第二阶段从引导程序继续。'
+      }
+    ],
+    helper:
+      '教学示意：以常见的 x86 PC 为例。真实主板上，固件芯片通常挂在芯片组后面，经总线由 CPU 访问，这里合并画成一条系统总线；早期取指和内存初始化还涉及缓存等更多细节。'
   }
 }

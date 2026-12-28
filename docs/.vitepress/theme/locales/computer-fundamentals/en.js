@@ -3619,5 +3619,76 @@ mov  dword ptr [x], eax ; store it at variable x address`
         { device: '🔬 RISC-V board', arch: 'RISC-V (RISC)', why: 'Open and royalty-free for IoT and education' }
       ]
     }
+  },
+  bootHardwareTrace: {
+    title: 'Zoom in: where does the first boot instruction come from?',
+    subtitle: 'Stage 1 · Press power → fetch → find the bootloader',
+    stepCounter: 'Step {step} / {total}',
+    sliderLabel: 'Jump to a step',
+    diagramAlt: 'Motherboard hardware diagram (step {step}): {title}',
+    controls: {
+      prev: 'Previous',
+      next: 'Next',
+      play: 'Play',
+      pause: 'Pause',
+      reset: 'Reset'
+    },
+    nodes: {
+      power: { title: 'Power supply', idle: 'Standby', rising: 'Ramping up…', good: 'Power Good' },
+      cpu: {
+        title: 'CPU',
+        reset: 'Held in reset',
+        running: 'Running',
+        bootEntry: 'bootloader entry',
+        execLine: 'Exec: {name}',
+        execFirmware: 'firmware',
+        execBootloader: 'bootloader'
+      },
+      flash: { title: 'Firmware flash (SPI)', sub: 'BIOS / UEFI · non-volatile' },
+      ram: { title: 'Memory', off: 'Not initialized yet', on: 'Usable now' },
+      disk: { title: 'System disk', sub: 'EFI System Partition · .efi' }
+    },
+    pills: {
+      addressRead: 'Address 0xFFFFFFF0 · read',
+      dataFirst: 'Data · first instruction',
+      espRead: 'Read EFI System Partition',
+      handoff: 'bootloader .efi → RAM → jump'
+    },
+    steps: [
+      {
+        title: 'Press power: voltages start to build',
+        note: 'The power button sends a turn-on signal to the board, and the power supply starts building its voltage rails. Before they settle, the board keeps the CPU in reset — reset is not power-off; it returns key registers to fixed starting values and holds the CPU still.'
+      },
+      {
+        title: 'Power Good: the board releases reset',
+        note: 'Once the voltage rails and the clock are stable, the power supply sends Power Good to the board. The board releases reset, and the CPU may start fetching instructions.'
+      },
+      {
+        title: 'Reset vector: where does the first instruction come from?',
+        note: 'After reset, the CPU cannot pick an arbitrary address. It fetches from a fixed reset vector (0xFFFFFFF0 on x86, at the top of the 4 GB address space). That address is answered by the firmware flash chip (SPI flash) on the board, not by RAM.'
+      },
+      {
+        title: 'Fetch: address and control go out',
+        note: 'The CPU puts 0xFFFFFFF0 on the address bus and sends a read on the control bus. The request reaches the firmware chip through the board chipset, which answers the read.'
+      },
+      {
+        title: 'First instruction: the firmware chip returns data',
+        note: 'The firmware chip puts the instruction bytes for that address on the data bus. The CPU fetches its first instruction and starts executing — code stored in firmware, commonly called BIOS / UEFI.'
+      },
+      {
+        title: 'POST: firmware initializes memory and other hardware',
+        note: 'Firmware runs a power-on self-test (POST) and initializes hardware needed for booting, including the memory controller. RAM becomes usable only after this step.'
+      },
+      {
+        title: 'Find the boot entry: the EFI System Partition',
+        note: 'UEFI walks the saved boot order, reads the system disk, and finds the bootloader (an .efi file) in the EFI System Partition.'
+      },
+      {
+        title: 'Hand-off: the bootloader takes over',
+        note: 'UEFI loads the bootloader into memory and jumps to it. The CPU now executes the bootloader, not the OS kernel — stage 1 ends here, and stage 2 continues from the bootloader.'
+      }
+    ],
+    helper:
+      'Teaching model, using a common x86 PC as the example. On a real board the firmware flash usually sits behind the chipset and is reached over the bus, simplified here to one system bus; early fetch and memory bring-up involve more details such as the cache.'
   }
 }
