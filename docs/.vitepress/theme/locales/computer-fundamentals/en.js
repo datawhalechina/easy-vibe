@@ -3619,5 +3619,229 @@ mov  dword ptr [x], eax ; store it at variable x address`
         { device: '🔬 RISC-V board', arch: 'RISC-V (RISC)', why: 'Open and royalty-free for IoT and education' }
       ]
     }
+  },
+  bootArchitecture: {
+    title: 'From power-on to the Windows desktop: a 12-step cold boot',
+    subtitle: 'Intel x86-64 desktop · ATX power supply · UEFI · NVMe SSD · discrete GPU · full Windows cold boot',
+    stepNavLabel: 'Boot stages',
+    stepBadge: 'Step {current} / {total} · {name}',
+    diagramTitle: 'Cold-boot hardware connection diagram',
+    traceLabel: 'Step sequence',
+    figureDesc: '{trace}. CPU: {cpu}. Screen: {screen}. NVMe {route}.',
+    routeDescPch: 'via the PCH',
+    routeDescCpu: 'direct to the CPU',
+    controls: {
+      reset: 'Back to standby',
+      prev: 'Previous',
+      next: 'Next',
+      play: 'Auto-play',
+      pause: 'Pause',
+      replay: 'Replay'
+    },
+    legend: {
+      label: 'Legend',
+      wire: 'Hardware link',
+      signal: 'Power / control',
+      request: 'Access request',
+      data: 'Data'
+    },
+    route: {
+      label: 'NVMe link',
+      pch: 'via PCH',
+      cpu: 'Direct to CPU'
+    },
+    wireLabels: {
+      voltage: 'CPU voltage',
+      reset: 'Reset control',
+      ddr: 'Memory channel'
+    },
+    labels: {
+      powerBtn: 'Case power button',
+      pressOn: 'Click to power on',
+      pressOff: 'Back to standby',
+      pressOnAria: 'Press the case power button and go to the next step',
+      pressOffAria: 'Reset the demo back to standby',
+      cpuTitle: 'CPU · central processor',
+      cpuSub: 'Memory and PCIe controller inside',
+      cpuState: 'Processor state',
+      cpuRunning: 'Executing',
+      ramTitle: 'Memory · RAM',
+      ramStatus: {
+        init: 'Not initialized',
+        trained: 'Trained, readable and writable',
+        ok: 'DRAM usable'
+      },
+      ramRows: {
+        boot: 'Boot',
+        kernel: 'Kernel',
+        driver: 'Drivers'
+      },
+      bootStates: {
+        none: 'Not loaded',
+        managerLoaded: 'Manager loaded',
+        managerRunning: 'Manager running',
+        loaderRunning: 'Loader running',
+        exited: 'Exited, reclaimable'
+      },
+      kernelStates: {
+        none: 'Not loaded',
+        loaded: 'Loaded, not running',
+        running: 'Running'
+      },
+      driverStates: {
+        none: 'Not loaded',
+        loaded: 'Boot drivers loaded',
+        staged: 'Loaded in stages'
+      },
+      ssdTitle: 'NVMe SSD',
+      ssdSub: 'Non-volatile storage',
+      esp: 'EFI System Partition',
+      espFile: 'bootmgfw.efi · BCD',
+      os: 'Windows partition',
+      osFile: 'winload.efi · kernel',
+      gpuTitle: 'Discrete GPU',
+      gpuSub: 'On-board VRAM',
+      monitorTitle: 'Monitor',
+      screens: {
+        off: 'No video signal',
+        logo: 'Firmware boot screen',
+        loading: 'Windows is starting',
+        login: 'Waiting for sign-in',
+        desktop: 'Windows desktop'
+      },
+      signIn: 'Sign in',
+      ctrlTitle: 'Board sequencing · role',
+      ctrlEn: 'Power-on timing control and logic',
+      ctrlSub: 'Can be shared by SIO / EC / PCH',
+      pchTitle: 'PCH · Platform Controller Hub',
+      pchEn: 'Chipset controller',
+      pchSub: 'Chip · I/O and power management',
+      psuTitle: 'PSU · power supply',
+      psuIdle: 'Standby rail',
+      psuOn: 'Main rails on',
+      vrmTitle: 'VRM · voltage regulator',
+      vrmSub: 'Regulates CPU voltage',
+      flashTitle: 'Firmware flash',
+      flashSub: 'SPI Flash'
+    },
+    steps: [
+      {
+        short: 'Standby power',
+        cpu: 'Not running',
+        title: 'How can the PC detect a button press before it starts?',
+        desc: 'With AC connected and the rear switch on, the ATX power supply unit (PSU) provides <strong>+5VSB</strong>. This standby rail powers the motherboard’s wake circuitry. The main rails are still off, and the CPU is not running boot code.',
+        trace: ['AC connected', 'PSU supplies +5VSB', 'Wake circuitry ready']
+      },
+      {
+        short: 'Power button',
+        cpu: 'Waiting for power',
+        title: 'The button requests power; the board turns on the main rails',
+        desc: 'A brief press pulls <strong>PWRBTN#</strong> low. The board’s control logic checks the request, then pulls <strong>PS_ON#</strong> low at the appropriate time. The switch carries a control signal, not the current that powers the CPU.',
+        trace: [
+          'Button closes',
+          'PWRBTN# goes low',
+          'Board pulls PS_ON# low',
+          'Main rails start up'
+        ]
+      },
+      {
+        short: 'Main power',
+        cpu: 'Held in reset',
+        title: 'The PSU reports its status, and the VRM supplies the CPU',
+        desc: 'The PSU brings up the +12 V, +5 V and +3.3 V rails. The <strong>voltage regulator module (VRM)</strong> converts +12 V to the voltage the processor needs. The PSU asserts <strong>PWR_OK</strong> when its outputs meet the required conditions. That alone does not release the CPU from reset.',
+        trace: [
+          'Main rails rise',
+          'VRM regulates CPU voltage',
+          'Board checks readiness'
+        ]
+      },
+      {
+        short: 'Release reset',
+        cpu: 'Reset vector',
+        title: 'The processor starts fetching instructions at the reset vector',
+        desc: 'Once power, clock and timing requirements are met, platform logic releases reset. The boot processor starts in an <strong>architecturally defined state</strong>, not with every register cleared. Its first instruction fetch in this example is at <strong>0xFFFFFFF0</strong>.',
+        trace: [
+          'Power and clocks ready',
+          'Reset released',
+          'First fetch at 0xFFFFFFF0'
+        ]
+      },
+      {
+        short: 'Early firmware',
+        cpu: 'Early firmware',
+        title: 'Where does the first instruction come from before DRAM is ready?',
+        desc: 'The platform <strong>maps part of the firmware into the address range containing the reset vector</strong>. On this board the request travels through the DMI link and the PCH to SPI flash. The instruction bytes return in the opposite direction, so the CPU can run firmware before DRAM is ready.',
+        trace: ['SPI flash', 'PCH', 'DMI link', 'CPU executes firmware']
+      },
+      {
+        short: 'Memory training',
+        cpu: 'Memory init firmware',
+        title: 'Firmware trains the memory channel for reliable reads and writes',
+        desc: 'Firmware running on the CPU reads the memory module settings and configures the integrated <strong>memory controller</strong>. Training uses test writes and reads to tune timing. Once training succeeds, the firmware can move its working data into dynamic random-access memory (DRAM).',
+        trace: [
+          'Read module settings',
+          'Configure controller',
+          'Train and verify',
+          'DRAM ready'
+        ]
+      },
+      {
+        short: 'Firmware display',
+        cpu: 'UEFI firmware',
+        title: 'How can the monitor show a picture before Windows starts?',
+        desc: 'During the power-on self-test (POST), firmware enumerates essential devices and initializes a basic display mode. UEFI applications can draw through the <strong>Graphics Output Protocol (GOP)</strong>. The graphics card’s display engine scans out the image over HDMI or DisplayPort.',
+        trace: [
+          'Firmware graphics driver',
+          'GOP draws an image',
+          'Display engine',
+          'Monitor'
+        ]
+      },
+      {
+        short: 'Boot selection',
+        cpu: 'UEFI Boot Manager',
+        title: 'UEFI follows a boot entry to Windows Boot Manager',
+        desc: 'The firmware boot manager normally uses <strong>BootOrder</strong> and <strong>Boot####</strong> entries in nonvolatile memory (NVRAM) to locate the device and file. Here it loads <code>bootmgfw.efi</code> from the EFI System Partition (ESP). A full disk scan is not the normal selection mechanism.',
+        trace: ['NVMe SSD', 'Memory controller', 'Boot Manager in DRAM']
+      },
+      {
+        short: 'Boot Manager',
+        cpu: 'bootmgfw.efi',
+        title: 'Windows Boot Manager selects and loads the OS loader',
+        desc: 'The CPU now runs <strong>Windows Boot Manager</strong> (<code>bootmgfw.efi</code>) from memory. It reads Boot Configuration Data (BCD), selects a Windows installation and loads its <strong>OS loader</strong> (<code>winload.efi</code>). The kernel is not running yet.',
+        trace: ['bootmgfw.efi', 'Read BCD', 'Select Windows', 'Load winload.efi']
+      },
+      {
+        short: 'Load the kernel',
+        cpu: 'winload.efi',
+        title: 'The kernel is in memory, but it has not started running',
+        desc: 'The CPU is still executing <strong>winload.efi</strong>. The loader brings <code>ntoskrnl.exe</code>, required boot drivers and handoff data into DRAM. <strong>Loaded</strong> means the image is in memory. <strong>Running</strong> begins when execution reaches the kernel’s entry point.',
+        trace: [
+          'winload.efi running',
+          'Load kernel and boot drivers',
+          'Handoff pending'
+        ]
+      },
+      {
+        short: 'Kernel and sign-in',
+        cpu: 'Kernel and system processes',
+        title: 'The kernel starts, then user-mode processes prepare sign-in',
+        desc: 'The OS loader ends UEFI boot services before the handoff. The CPU enters <strong>ntoskrnl.exe</strong>, which initializes memory management, scheduling and essential drivers. Session Manager (<strong>smss.exe</strong>) and other user-mode processes set up sessions. The Service Control Manager starts services, and sign-in components display the sign-in screen.',
+        trace: [
+          'Loader hands off',
+          'Kernel initializes',
+          'Sessions and services start',
+          'Sign-in'
+        ]
+      },
+      {
+        short: 'Desktop composition',
+        cpu: 'Desktop and kernel',
+        title: 'After sign-in, the compositor combines window surfaces into a desktop',
+        desc: 'The shell, usually <code>explorer.exe</code>, supplies the taskbar and icons. <strong>Desktop Window Manager (DWM)</strong> uses the graphics driver and discrete GPU to compose the desktop. The display engine scans out frames over <strong>HDMI or DisplayPort</strong> to the monitor.',
+        trace: ['Shell and windows', 'DWM composition', 'Display engine', 'Monitor']
+      }
+    ],
+    helper: 'Teaching model: one full Windows cold boot on an Intel x86-64 desktop with a traditional ATX power supply, a separate PCH, UEFI, an NVMe SSD and a discrete GPU (fast startup and resume are excluded). Some wiring and parallel work are omitted, and screens and timing are illustrative; switching the NVMe route compares slot wiring, not hot swapping.'
   }
 }
