@@ -19,5 +19,6 @@ Add a row linking to `./your-project/README.md` in the same Pull Request as your
 
 | Project / 项目 | Creator / 创作者 | What it does / 解决的问题 |
 | :--- | :--- | :--- |
+| [DSH Explore](./dsh-explore/README.md) | @jasonjin-ai | 先试玩一个互动网页，再把想改的动作写成 AI 能实现、自己能验证的需求。 |
 
 <!-- Example: | [Classroom Helper](./classroom-helper/README.md) | @your-handle | A small tool for lesson planning. | -->
