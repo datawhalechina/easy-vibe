@@ -3664,5 +3664,197 @@ mov  dword ptr [x], eax ; 存到变量 x 的内存地址`
         { device: '🔬 RISC-V 开发板', arch: 'RISC-V (RISC)', why: '开源免费，IoT 和教育领域崛起' }
       ]
     }
+  },
+  bootArchitecture: {
+    title: '从通电到 Windows 桌面：12 步冷启动图解',
+    subtitle: 'Intel x86-64 台式机 · ATX 电源 · UEFI · NVMe SSD · 独立显卡 · Windows 完整冷启动',
+    stepNavLabel: '启动阶段',
+    stepBadge: '第 {current} / {total} 步 · {name}',
+    diagramTitle: '电脑冷启动硬件连接示意图',
+    traceLabel: '本步过程',
+    figureDesc: '{trace}。CPU：{cpu}。屏幕：{screen}。NVMe {route}。',
+    routeDescPch: '经 PCH 接入',
+    routeDescCpu: '直连 CPU 接入',
+    controls: {
+      reset: '回到待机',
+      prev: '上一步',
+      next: '下一步',
+      play: '自动播放',
+      pause: '暂停播放',
+      replay: '重新播放'
+    },
+    legend: {
+      label: '图例',
+      wire: '硬件连接',
+      signal: '供电 / 控制',
+      request: '访问请求',
+      data: '数据'
+    },
+    route: {
+      label: 'NVMe 接入',
+      pch: '经 PCH',
+      cpu: '直连 CPU'
+    },
+    wireLabels: {
+      voltage: '工作电压',
+      reset: '复位控制',
+      ddr: '内存通道'
+    },
+    labels: {
+      powerBtn: '机箱电源键',
+      pressOn: '点击开机',
+      pressOff: '回到待机',
+      pressOnAria: '按下机箱电源键，进入下一步',
+      pressOffAria: '重置演示，回到待机',
+      cpuTitle: '中央处理器 · CPU',
+      cpuSub: '含内存与 PCIe 控制器',
+      cpuState: '处理器状态',
+      cpuRunning: '正在执行',
+      ramTitle: '内存条 · RAM',
+      ramStatus: {
+        init: '尚未初始化',
+        trained: '训练通过，可以读写',
+        ok: 'DRAM 可用'
+      },
+      ramRows: {
+        boot: '引导',
+        kernel: '内核',
+        driver: '驱动'
+      },
+      bootStates: {
+        none: '未装入',
+        managerLoaded: '管理器已装入',
+        managerRunning: '管理器运行中',
+        loaderRunning: '加载器运行中',
+        exited: '已退出，可回收'
+      },
+      kernelStates: {
+        none: '未装入',
+        loaded: '已装入，未运行',
+        running: '运行中'
+      },
+      driverStates: {
+        none: '未装入',
+        loaded: '启动驱动已装入',
+        staged: '分阶段加载'
+      },
+      ssdTitle: 'NVMe SSD',
+      ssdSub: '非易失性存储',
+      esp: 'EFI 系统分区',
+      espFile: 'bootmgfw.efi · BCD',
+      os: 'Windows 分区',
+      osFile: 'winload.efi · 内核',
+      gpuTitle: '独立显卡 · GPU',
+      gpuSub: '板载显存 VRAM',
+      monitorTitle: '显示器',
+      screens: {
+        off: '暂无视频信号',
+        logo: '固件启动画面',
+        loading: 'Windows 正在启动',
+        login: '等待用户登录',
+        desktop: 'Windows 桌面'
+      },
+      signIn: '登录',
+      ctrlTitle: '主板时序控制 · 功能',
+      ctrlEn: 'Board power sequencing',
+      ctrlSub: '可由 SIO / EC / PCH 分工',
+      pchTitle: 'PCH · 平台控制器中枢',
+      pchEn: 'Platform Controller Hub',
+      pchSub: '芯片 · I/O 与电源管理',
+      psuTitle: '电源 · PSU',
+      psuIdle: '待机电源',
+      psuOn: '主输出已开启',
+      vrmTitle: '稳压电路 · VRM',
+      vrmSub: '调节工作电压',
+      flashTitle: '主板固件闪存',
+      flashSub: 'SPI Flash'
+    },
+    steps: [
+      {
+        short: '待机供电',
+        cpu: '尚未运行',
+        title: '电脑还没开机，主板为什么能响应按键？',
+        desc: '接通交流电并打开电源背部开关后，传统 ATX 电源（PSU）先输出 <strong>+5VSB 待机电源</strong>。主板用它给唤醒电路供电。机箱电源键还没按下，主电源输出尚未开启，CPU 也没有在执行启动程序。',
+        trace: ['交流电接通', '电源输出 +5VSB', '主板唤醒电路待命']
+      },
+      {
+        short: '按下电源键',
+        cpu: '等待供电',
+        title: '电源键发出请求，主板通知电源开启主输出',
+        desc: '按下机箱电源键，主板检测到 <strong>PWRBTN# 被短暂拉低</strong>。主板的电源管理逻辑（如 Super I/O 与 PCH 配合）按平台时序处理这个请求，再把电源的 <strong>PS_ON#</strong> 拉低。机箱按钮只传递控制信号，CPU 的供电电流不经过它。',
+        trace: ['按键触点闭合', 'PWRBTN# 有效', '主板拉低 PS_ON#', '电源启动主输出']
+      },
+      {
+        short: '主供电就绪',
+        cpu: '仍处于复位状态',
+        title: '电源报告输出正常，主板为 CPU 产生工作电压',
+        desc: '电源建立 +12 V、+5 V 和 +3.3 V 等主输出。主板上的<strong>稳压电路（VRM）</strong>把 +12 V 转换为处理器需要的电压。电源的输出满足规范条件后，向主板发出 <strong>PWR_OK</strong>。此时还不能仅凭这个信号就让 CPU 开始取指。',
+        trace: ['电源主输出建立', 'VRM 产生工作电压', '主板核对供电条件']
+      },
+      {
+        short: '释放 CPU 复位',
+        cpu: '复位向量',
+        title: '复位解除，启动处理器从规定的地址开始取指',
+        desc: '主板与处理器的电源管理逻辑确认供电、时钟等条件满足后，按平台时序解除复位。启动处理器的寄存器处于<strong>架构规定的初始状态</strong>，并非全部清零。本例中，第一条指令的取指地址是 <strong>0xFFFFFFF0</strong>，也叫复位向量。',
+        trace: ['供电与时钟条件满足', '解除复位', '取指起点 0xFFFFFFF0']
+      },
+      {
+        short: '执行早期固件',
+        cpu: '早期固件',
+        title: '内存还没初始化，CPU 从哪里读到第一条指令？',
+        desc: '平台把固件的一段内容<strong>映射到复位向量所在的地址范围</strong>。在本例的 Intel 平台上，取指请求经 DMI 互连和芯片组 PCH 到达主板的 SPI 闪存，指令字节沿相反方向返回。CPU 可以先执行固件代码，不必等内存条准备好。',
+        trace: ['SPI 闪存', 'PCH', 'DMI 互连', 'CPU 执行早期固件']
+      },
+      {
+        short: '初始化内存',
+        cpu: '内存初始化固件',
+        title: '固件训练内存通道，让读写结果可靠',
+        desc: 'CPU 执行固件里的内存初始化代码。固件读取内存条的参数，配置 CPU 内的<strong>内存控制器</strong>，再通过试写、试读等训练过程校准时序。训练成功后，固件才能把工作数据移到内存条上的动态随机存取存储器（DRAM）中。',
+        trace: ['读取内存参数', '配置控制器', '训练并校验', 'DRAM 可用']
+      },
+      {
+        short: '固件点亮屏幕',
+        cpu: 'UEFI 固件',
+        title: 'Windows 还没启动，显示器为什么已经能亮？',
+        desc: '固件继续开机自检（POST），枚举必要的设备，并使用固件图形驱动建立基础显示模式。UEFI 程序可以通过<strong>图形输出协议（GOP）</strong>绘制启动画面。显卡的显示引擎读出画面，通过 HDMI 或 DP 送到显示器。',
+        trace: ['固件图形驱动', 'GOP 绘制画面', '显卡显示引擎', '屏幕亮起']
+      },
+      {
+        short: '选择启动项',
+        cpu: 'UEFI 启动管理器',
+        title: 'UEFI 按启动项找到 Windows 启动管理器',
+        desc: '固件启动管理器通常依据非易失性存储（NVRAM）里的 <strong>BootOrder</strong> 和对应的 <strong>Boot####</strong> 启动项定位设备与文件。本例从 EFI 系统分区（ESP）把 <code>bootmgfw.efi</code> 装入内存，准备执行，而不是每次都扫描整块硬盘。',
+        trace: ['NVMe SSD', 'CPU 内存控制器', 'DRAM 中的启动管理器']
+      },
+      {
+        short: '运行启动管理器',
+        cpu: 'bootmgfw.efi',
+        title: 'Windows 启动管理器选择并启动系统加载器',
+        desc: 'CPU 开始执行从 ESP 装入内存的 <strong>Windows 启动管理器</strong>（<code>bootmgfw.efi</code>）。它读取启动配置数据（BCD），确定要启动的 Windows 安装，再找到并装入该安装中的 <strong>系统加载器</strong>（<code>winload.efi</code>）。此时尚未执行内核。',
+        trace: ['bootmgfw.efi', '读取 BCD', '选择 Windows', '装入 winload.efi']
+      },
+      {
+        short: '装入内核',
+        cpu: 'winload.efi',
+        title: '内核已经装进内存，但还没有开始运行',
+        desc: 'CPU 此时执行的是 <strong>winload.efi</strong>。它把 Windows 内核映像 <code>ntoskrnl.exe</code>、启动所需的驱动等装入 DRAM，准备好交接数据。<strong>装入</strong>只是把代码和数据放到可访问的位置；只有执行流程跳到内核入口，才是<strong>内核开始运行</strong>。',
+        trace: ['winload.efi 执行中', '装入内核与启动驱动', '等待交接']
+      },
+      {
+        short: '内核运行与登录',
+        cpu: '内核与系统进程',
+        title: '内核开始运行，用户态进程接着准备登录环境',
+        desc: '系统加载器在交接前结束 UEFI 启动服务。CPU 转入 <strong>ntoskrnl.exe</strong>，内核初始化内存管理、调度和必要驱动等功能。随后会话管理器 <strong>smss.exe</strong> 等用户态进程组织会话初始化，服务控制管理器启动系统服务，登录组件呈现登录界面。',
+        trace: ['加载器交接', '内核初始化', '会话与服务初始化', '等待登录']
+      },
+      {
+        short: '合成桌面',
+        cpu: '桌面进程与内核',
+        title: '登录后，桌面窗口管理器把各个窗口合成画面',
+        desc: '登录成功后，桌面外壳（通常是 <code>explorer.exe</code>）提供任务栏、图标等界面。桌面窗口管理器（<strong>DWM</strong>）借助图形驱动和独立显卡合成桌面。显卡的显示引擎按刷新节奏读出画面，经 <strong>HDMI 或 DisplayPort</strong> 输出，显示器呈现桌面。',
+        trace: ['桌面与应用窗口', 'DWM 合成', '独显显示引擎', '显示器']
+      }
+    ],
+    helper: '教学示意：以 Intel x86-64 台式机、传统 ATX 电源、独立 PCH、UEFI、NVMe SSD 和独立显卡为例，演示 Windows 完整冷启动（不含快速启动与休眠恢复）。图中省去了部分线路与并行操作，屏幕画面与播放时间为示意；切换 NVMe 接法是在比较插槽布线，不是带电换盘。'
   }
 }
