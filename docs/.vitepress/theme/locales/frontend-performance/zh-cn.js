@@ -199,5 +199,19 @@ export default {
     infoTextBefore: '不渲染全部',
     infoTextAfter:
       '项，只渲染视口中可见的项（加上少量缓冲）。滚动时计算应该显示哪些项，并使用绝对定位创建完整列表的错觉。性能从 O(n) 优化到 O(1)。'
+  },
+  debounceTimeline: {
+    title: '防抖时间线',
+    subtitle: '连续输入 C、CS、CSS，停手 300ms 后才发出查询',
+    thirdLabel: '第三次输入的时刻',
+    presetBurst: '连续输入',
+    presetPause: '中间停一下',
+    cancelledLabel: '{time}ms 取消',
+    firedLabel: '{time}ms 查询',
+    queryItem: '{time}ms 查询 {text}',
+    listSeparator: '、',
+    summary: '第三次输入在 {time}ms：共查询 {count} 次。{list}',
+    helper:
+      '前两次输入固定在 0ms 和 80ms，横轴 0–900ms。浅色部分是被取消的等待：新输入在旧计时器到期前到达，旧等待就不会执行。这里假设同一时刻先处理到期任务，实际回调还要等浏览器调度。'
   }
 }

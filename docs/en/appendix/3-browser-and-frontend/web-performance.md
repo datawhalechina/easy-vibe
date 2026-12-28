@@ -684,6 +684,11 @@ const debouncedClick = debounce(() => {
 button.addEventListener('click', debouncedClick)
 ```
 
+👇 **Try it out**:
+Typing C, CS, CSS in a search box sends one query only after 300ms without new input. Change the time of the third input to see which waits are cancelled and how many queries are sent:
+
+<DebounceTimelineDemo />
+
 2. **Use Web Workers** (move calculations to background threads):
 
 ```js

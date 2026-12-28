@@ -199,5 +199,19 @@ export default {
     infoTextBefore: 'Instead of rendering all',
     infoTextAfter:
       'items, it renders only the visible viewport items plus a small buffer. On scroll, it calculates which items should appear and uses absolute positioning to create the illusion of a full list. Performance improves from O(n) to O(1).'
+  },
+  debounceTimeline: {
+    title: 'Debounce timeline',
+    subtitle: 'Type C, CS, CSS; a query is sent only after 300ms with no new input.',
+    thirdLabel: 'Time of the third input',
+    presetBurst: 'Type continuously',
+    presetPause: 'Pause in between',
+    cancelledLabel: '{time}ms cancelled',
+    firedLabel: '{time}ms query',
+    queryItem: '{time}ms query {text}',
+    listSeparator: ', ',
+    summary: 'Third input at {time}ms: {count} query(s) sent. {list}',
+    helper:
+      'The first two inputs are fixed at 0ms and 80ms; the timeline spans 0–900ms. Light bars are cancelled waits: a newer input arrived before the old timer was due, so the old wait never runs. Here we assume due timers run first at the same instant; real callbacks still wait for browser scheduling.'
   }
 }
