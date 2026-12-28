@@ -684,6 +684,10 @@ const debouncedClick = debounce(() => {
 button.addEventListener('click', debouncedClick)
 ```
 
+👇 **动手试试看**：以搜索框为例，连续输入 C、CS、CSS，停手 300ms 后才发出一次查询。拖动第三次输入的时刻，看看哪些等待被取消、一共查了几次：
+
+<DebounceTimelineDemo />
+
 2. **使用 Web Worker**（把计算放到后台线程）：
 
 ```js
