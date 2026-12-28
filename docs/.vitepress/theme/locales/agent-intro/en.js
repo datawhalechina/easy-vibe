@@ -447,5 +447,146 @@ export default {
         finalResponse: 'Found 5 recent AI news items for you...'
       }
     ]
+  },
+  checkpointApproval: {
+    title: 'Human approval and checkpoints: why two writes after approval?',
+    subtitle: 'Pause before risky actions and wait for a person — which code runs again on resume?',
+    pathTabsLabel: 'Choose a path to watch',
+    stepCounter: 'Step {step} / {total}',
+    sliderLabel: 'Jump to a step',
+    controls: { prev: 'Previous', next: 'Next', reset: 'Reset' },
+    cards: {
+      draft: {
+        title: 'Prepare draft',
+        hint: 'Generate content for review first; nothing is written yet.'
+      },
+      approval: {
+        title: 'Approval node',
+        entries: 'entered {count}x',
+        paused: 'interrupt paused',
+        resumed: 'approved, resumed'
+      },
+      human: {
+        title: 'Human decision',
+        idle: 'Not asked yet',
+        waiting: 'Waiting for approval',
+        approved: 'Approved'
+      },
+      write: {
+        title: 'Save node → external write',
+        saveEntries: 'save node entered {count}x',
+        writes: 'external writes: {count}',
+        attempts: 'attempts: {count}',
+        operationId: 'Operation ID: {id}',
+        deduplicated: 'deduplicated by endpoint',
+        notDeduplicated: 'no dedup at endpoint',
+        crashed: 'node failed'
+      }
+    },
+    paths: [
+      {
+        name: 'Write after approval (correct order)',
+        steps: [
+          { title: 'Prepare draft', why: 'Generate content for review first.' },
+          {
+            title: 'First entry into approval',
+            why: 'Record how many times this node has been entered.'
+          },
+          { title: 'Pause', why: 'Nothing has been written yet.' },
+          { title: 'Approve', why: 'The outside caller passes the resume value.' },
+          { title: 'Re-enter the node', why: 'Code before interrupt() runs again.' },
+          {
+            title: 'Write after approval',
+            why: 'In this example the write only happens after approval.'
+          }
+        ]
+      },
+      {
+        name: 'Write before interrupt (duplicate side effect)',
+        steps: [
+          { title: 'Prepare the same draft', why: 'Same starting point.' },
+          {
+            title: 'Write too early',
+            why: 'The side effect sits before the interrupt.'
+          },
+          {
+            title: 'Pause',
+            why: 'Not approved, yet the file has already changed.'
+          },
+          {
+            title: 'Approve',
+            why: 'Resume does not skip the code before the interrupt.'
+          },
+          {
+            title: 'Write early again',
+            why: 'The node re-runs from the top, so the early write happens again.'
+          },
+          {
+            title: 'Duplicate side effect',
+            why: 'Move the write after approval, or make it idempotent.'
+          }
+        ]
+      },
+      {
+        name: 'Failure after approval: duplicate write',
+        steps: [
+          { title: 'Prepare draft', why: 'Generate content for review first.' },
+          {
+            title: 'First entry into approval',
+            why: 'Record how many times this node has been entered.'
+          },
+          { title: 'Pause', why: 'Nothing has been written yet.' },
+          { title: 'Approve', why: 'The outside caller passes the resume value.' },
+          { title: 'Re-enter the node', why: 'Code before interrupt() runs again.' },
+          {
+            title: 'Enter the save node with approved state',
+            why: 'The approval node saved approved; a separate save node submits the external write and completes its own checkpoint afterwards.'
+          },
+          {
+            title: 'Fail after the write',
+            why: 'The external write succeeded, but the save node failed before returning; the saved approval state is not rolled back.'
+          },
+          {
+            title: 'Save node retries',
+            why: 'The save node reads approved again and retries; the approval node does not re-run — but this does not guarantee a single external write.'
+          },
+          {
+            title: 'Duplicate external write',
+            why: 'The write sits after approval, yet the retry writes again: right position is not exactly-once.'
+          }
+        ]
+      },
+      {
+        name: 'Failure after approval: idempotency key dedup',
+        steps: [
+          { title: 'Prepare draft', why: 'Generate content for review first.' },
+          {
+            title: 'First entry into approval',
+            why: 'Record how many times this node has been entered.'
+          },
+          { title: 'Pause', why: 'Nothing has been written yet.' },
+          { title: 'Approve', why: 'The outside caller passes the resume value.' },
+          { title: 'Re-enter the node', why: 'Code before interrupt() runs again.' },
+          {
+            title: 'Enter the save node with approved state',
+            why: 'The approval node saved approved; a separate save node submits the external write and completes its own checkpoint afterwards.'
+          },
+          {
+            title: 'Fail after the write',
+            why: 'The external write succeeded, but the save node failed before returning; the saved approval state is not rolled back.'
+          },
+          {
+            title: 'Save node retries',
+            why: 'The save node reads approved again and retries; the approval node does not re-run — but this does not guarantee a single external write.'
+          },
+          {
+            title: 'Same operation ID returns the existing result',
+            why: 'Both attempts use the same operation ID; the external endpoint deduplicates them, so only one write happens. This example uses an in-memory stand-in and does not prove database transactions.'
+          }
+        ]
+      }
+    ],
+    helper:
+      'Teaching model, using LangGraph interrupt() / Command(resume=...) with checkpoints as the example. On resume, the interrupted node re-runs from the top; moving the write into a separate save node narrows the replay, and the external system still needs the same business ID to deduplicate.'
   }
 }

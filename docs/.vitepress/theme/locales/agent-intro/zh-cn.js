@@ -462,5 +462,111 @@ export default {
         finalResponse: '为您找到 5 条最新 AI 新闻...'
       }
     ]
+  },
+  checkpointApproval: {
+    title: '人工审批与检查点：批准之后，为什么还会写两次？',
+    subtitle: '让流程在危险动作前停下来等人批准 —— 恢复时哪些代码会重跑？',
+    pathTabsLabel: '选择要观察的路径',
+    stepCounter: '第 {step} / {total} 步',
+    sliderLabel: '跳到某一步',
+    controls: { prev: '上一步', next: '下一步', reset: '复位' },
+    cards: {
+      draft: { title: '准备草稿', hint: '先生成可审阅的内容，此时不写入。' },
+      approval: {
+        title: '审批节点',
+        entries: '进入 {count} 次',
+        paused: 'interrupt 暂停',
+        resumed: '已批准，resume 恢复'
+      },
+      human: { title: '人工决定', idle: '尚未询问', waiting: '等待批准', approved: '已批准' },
+      write: {
+        title: '保存节点 → 外部写入',
+        saveEntries: '保存节点进入 {count} 次',
+        writes: '外部写入 {count} 次',
+        attempts: '尝试 {count} 次',
+        operationId: '业务 ID：{id}',
+        deduplicated: '写入端已去重',
+        notDeduplicated: '写入端未去重',
+        crashed: '节点故障'
+      }
+    },
+    paths: [
+      {
+        name: '批准后写入（正确顺序）',
+        steps: [
+          { title: '准备草稿', why: '先生成可审阅内容。' },
+          { title: '首次进入审批', why: '记录本次进入次数。' },
+          { title: '暂停', why: '此时没有写入。' },
+          { title: '批准', why: '外部传入 resume 值。' },
+          { title: '重新进入节点', why: '中断前的代码重新执行。' },
+          { title: '批准后写入', why: '本例仅在批准之后写。' }
+        ]
+      },
+      {
+        name: '中断前写入（重复副作用）',
+        steps: [
+          { title: '准备同一草稿', why: '起点一致。' },
+          { title: '错误地提前写入', why: '副作用放在中断之前。' },
+          { title: '暂停', why: '未批准却已修改文件。' },
+          { title: '批准', why: '恢复不是跳过此前代码。' },
+          { title: '再次提前写入', why: '节点从头重跑造成重复。' },
+          { title: '重复副作用', why: '需要调整边界或幂等。' }
+        ]
+      },
+      {
+        name: '批准后故障：重复写入',
+        steps: [
+          { title: '准备草稿', why: '先生成可审阅内容。' },
+          { title: '首次进入审批', why: '记录本次进入次数。' },
+          { title: '暂停', why: '此时没有写入。' },
+          { title: '批准', why: '外部传入 resume 值。' },
+          { title: '重新进入节点', why: '中断前的代码重新执行。' },
+          {
+            title: '已批准状态进入保存节点',
+            why: '审批节点已保存 approved；独立保存节点提交外部写入，随后才完成自己的检查点。'
+          },
+          {
+            title: '写入后故障',
+            why: '外部提交已成功，保存节点在返回前故障；已提交的审批状态不回滚。'
+          },
+          {
+            title: '保存节点重试',
+            why: '保存节点重新读取 approved 状态并执行，审批节点无需重跑；这不保证外部写入只发生一次。'
+          },
+          {
+            title: '外部重复写入',
+            why: '写操作虽在审批后，但重试仍使外部写入两次；位置正确不等于恰好一次。'
+          }
+        ]
+      },
+      {
+        name: '批准后故障：幂等键去重',
+        steps: [
+          { title: '准备草稿', why: '先生成可审阅内容。' },
+          { title: '首次进入审批', why: '记录本次进入次数。' },
+          { title: '暂停', why: '此时没有写入。' },
+          { title: '批准', why: '外部传入 resume 值。' },
+          { title: '重新进入节点', why: '中断前的代码重新执行。' },
+          {
+            title: '已批准状态进入保存节点',
+            why: '审批节点已保存 approved；独立保存节点提交外部写入，随后才完成自己的检查点。'
+          },
+          {
+            title: '写入后故障',
+            why: '外部提交已成功，保存节点在返回前故障；已提交的审批状态不回滚。'
+          },
+          {
+            title: '保存节点重试',
+            why: '保存节点重新读取 approved 状态并执行，审批节点无需重跑；这不保证外部写入只发生一次。'
+          },
+          {
+            title: '同一操作 ID 返回已有结果',
+            why: '保存节点两次尝试使用同一 operation_id；外部写入端去重后只有一次实际写入。本例用内存替身模拟，不证明数据库事务。'
+          }
+        ]
+      }
+    ],
+    helper:
+      '教学示意：以 LangGraph 的 interrupt() / Command(resume=...) 和检查点为例。恢复时中断所在的节点会从头重跑；把写入拆到独立的保存节点能缩小重跑范围，但外部系统仍要用同一个业务 ID 去重，才能避免写入两次。'
   }
 }
